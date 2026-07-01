@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enterprise Health & Claims Intelligence Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --bg-main: #FFFFFF;
+    --sidebar-bg: #000000;         /* Changed sidebar background to pure black */
+    --border-clean: #E2E8F0;
+    --text-primary: #0F172A;
+    --text-muted: #64748B;
+    
+    --content-bg: #FFFFFF;
+    --content-fill: #F1F5F9;
+    
+    --primary: #2563EB;
+    --primary-light: #EFF6FF;
+    --primary-hover: #1D4ED8;
+    --success: #10B981;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+  }
+
+  /* ... Keep existing structural selectors ... */
+
+  /* Minimal Pure Black Sidebar Rulesets */
+  .sidebar {
+    width: 280px;
+    background: var(--sidebar-bg);
+    border-right: 1px solid #1E293B;
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: -0.02em; }
+
+  /* ---------------- ANIMATED SIGN-IN GATEWAY ---------------- */
+  #loginPage {
+    background: radial-gradient(circle at top right, #EFF6FF, var(--bg-main));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  #loginPage.hidden {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.05);
+  }
+  .login-card {
+    background: var(--content-bg);
+    padding: 48px;
+    width: 420px;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+    color: var(--text-primary);
+    border: 1px solid var(--border-clean);
+  }
+  .login-card h2 { font-weight: 700; font-size: 28px; margin-bottom: 8px; letter-spacing: -0.03em; }
+  .login-card p { color: var(--text-muted); font-size: 14px; margin-bottom: 32px; }
+  
+  .input-group { position: relative; margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; color: var(--text-muted); }
+  
+  .login-card input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid var(--border-clean);
+    border-radius: 8px;
+    background: var(--content-fill);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .login-card input:focus { border-color: var(--primary); background: var(--content-bg); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+  
+  .login-card button {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .login-card button:hover { background: var(--primary-hover); }
+
+  /* ---------------- PURE WHITE DASHBOARD STRUCTURE ---------------- */
+  #dashboardContainer {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--bg-main);
+  }
+  #dashboardContainer.visible { display: flex; }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 40px;
+    border-bottom: 1px solid var(--border-clean);
+    background: var(--bg-main);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-primary); }
+  .brand .badge { background: var(--primary-light); color: var(--primary); font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
+  
+  .logout-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-clean);
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--danger); color: var(--danger); background: rgba(239, 68, 68, 0.05); }
+
+.workspace { 
+    display: flex; 
+    flex-direction: column; /* Default stack on mobile devices */
+    flex: 1; 
+  }  
+  /* Minimal Light Sidebar */
+  .sidebar {
+    .sidebar {
+    width: 100%; /* Spans full width on mobile screens */
+    background: var(--sidebar-bg);
+    border-right: none;
+    border-bottom: 1px solid #1E293B;
+    padding: 16px;
+    display: flex;
+    flex-direction: row; /* Horizontal scrolling items on mobile instead of stacked list */
+    overflow-x: auto;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  }
+   .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    color: #94A3B8;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap; /* Prevents text breaking into lines inside buttons */
+    transition: all 0.2s ease;
+  }
+  nav-tab:hover { 
+  background: #1E293B;
+    color: #FFFFFF;
+  }
+.nav-tab.active { 
+   background: #FFFFFF;
+    color: #000000; 
+    font-weight: 700;
+  }
+
+
+  .nav-tab .icon { font-size: 16px; }
+  /* View Containers */
+  .content-pane.active { flex: 1; 
+    padding: 20px; /* Reduced container spacing margins on small layouts */
+    overflow-y: auto; 
+    background: var(--bg-main); }
+  .pane-header { display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  } 
+  .pane-header h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-primary); }
+
+  /* Pure White Modular Blocks */
+  .white-block {
+    background: var(--content-bg);
+    color: var(--text-primary);
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.02);
+    margin-bottom: 24px;
+    border: 1px solid var(--border-clean);
+  }
+  .white-block h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: var(--text-primary); letter-spacing: -0.02em; }
+  
+  /* Pure Theme Form Controls */
+  .white-block label { color: var(--text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; display: block; }
+  .white-block input[type="text"], .white-block input[type="number"], .white-block input[type="email"], .white-block input[type="date"], .white-block select, .white-block textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-clean);
+    border-radius: 8px;
+    background: var(--content-fill);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    margin-bottom: 18px;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .white-block input:focus, .white-block select:focus, .white-block textarea:focus { border-color: var(--primary); background: var(--content-bg); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08); }
+
+  .btn-action {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-action:hover { background: var(--primary-hover); transform: translateY(-1px); }
+  
+  .btn-secondary-outline {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-clean);
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .btn-secondary-outline:hover { background: var(--content-fill); border-color: var(--text-muted); }
+
+  /* Flexible Grids */
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 24px; }
+  @media(/* Desktop layout restoration parameters */
+    .workspace { flex-direction: row; }
+    .sidebar
+      width: 280px;
+      flex-direction: column;
+      border-right: 1px solid #1E293B;
+      border-bottom: none;
+      padding: 32px 16px;
+      overflow-x: visible;) 
+      { .grid-2 { grid-template-columns: 1.1fr 1.4fr; } 
+    }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 24px; }
+
+  /* Data Components */
+  .ledger-box { border: 1px solid var(--border-clean); border-radius: 8px; overflow: hidden; max-height: 400px; overflow-y: auto; background: var(--bg-main); }
+  .ledger-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border-clean);
+    cursor: pointer;
+    background: var(--bg-main);
+    transition: background 0.15s;
+  }
+  .ledger-row:last-child { border-bottom: none; }
+  .ledger-row:hover { background: var(--content-fill); }
+  .ledger-row.selected { background: var(--primary-light); border-left: 4px solid var(--primary); }
+
+  table.premium-table { width: 100%; border-collapse: collapse; }
+  table.premium-table th { text-align: left; padding: 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; border-bottom: 2px solid var(--border-clean); }
+  table.premium-table td { padding: 16px 12px; font-size: 14px; border-bottom: 1px solid var(--border-clean); color: var(--text-primary); }
+
+  /* Clean Status Pills */
+  .status-pill { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 9999px; display: inline-block; }
+  .pill-open { background: #FEF3C7; color: #D97706; }
+  .pill-review { background: #E0E7FF; color: #4F46E5; }
+  .pill-approved { background: #D1FAE5; color: #059669; }
+  .pill-denied { background: #FEE2E2; color: #DC2626; }
+
+  /* Context Menu Selector Tabs */
+  .interior-tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--content-fill); padding: 4px; border-radius: 8px; width: fit-content; }
+  .interior-tab { padding: 8px 18px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; border-radius: 6px; transition: all 0.15s; }
+  .interior-tab.active { background: var(--content-bg); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+
+  /* Chart Canvas Wrappers */
+  .chart-wrapper { position: relative; width: 100%; height: 240px; margin-top: 10px; }
+
+  /* Live Terminal Frame */
+  #systemBroadcastTerminalBox {
+    background: #0F172A !important;
+    color: #38BDF8 !important;
+  }
+
+  /* Toast notification container */
+  #toastNotification {
+    position: fixed; bottom: 32px; right: 32px; background: var(--text-primary); color: white;
+    padding: 14px 28px; border-radius: 8px; font-size: 14px; font-weight: 500;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); transform: translateY(120px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 100000;
+    border: 1px solid var(--border-clean);
+  }
+  #toastNotification.visible { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-card">
+    <h2>Secure Gateway Suite</h2>
+    <p>Provide credentials to initialize application modules</p>
+    <form id="authSystemForm">
+      <div class="input-group">
+        <label>Operator User Identifier</label>
+        <input type="text" id="uid" value="admin" required>
+      </div>
+      <div class="input-group">
+        <label>Security Access Token Code</label>
+        <input type="password" id="pwd" value="password" required>
+      </div>
+      <button type="submit">Authorize Core Session</button>
+    </form>
+  </div>
+</div>
+
+<div id="dashboardContainer">
+  <div class="topbar">
+    <div class="brand">
+      <h1>Health Intelligence Core Infrastructure</h1>
+      <span class="badge">v2.4.2 Production Node</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px;">
+      <span class="mono" style="color:var(--text-muted)">Secure Identity: Administrator</span>
+      <button class="logout-btn" onclick="terminateSession()">Disconnect Node</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="sidebar">
+      <div class="nav-tab active" onclick="navigateActiveView('claims_ledger', this)">
+        <span class="icon">&#128203;</span> Core Claims Ledger
+      </div>
+      <div class="nav-tab" onclick="navigateActiveView('health_registry', this)">
+        <span class="icon">&#129658;</span> Provider & Patient Hub
+      </div>
+      <div class="nav-tab" onclick="navigateActiveView('premiums_hub', this)">
+        <span class="icon">&#128179;</span> Premium Settlements
+      </div>
+      <div class="nav-tab" onclick="navigateActiveView('ai_fraud_audit', this)">
+        <span class="icon">&#129504;</span> AI Heuristic Risks
+      </div>
+      <div class="nav-tab" onclick="navigateActiveView('smart_comms', this)">
+        <span class="icon">&#128393;</span> Alert Broadcasts
+      </div>
+    </div>
+
+    <div id="claims_ledger" class="content-pane active">
+      <div class="pane-header">
+        <h2>Claims Ledger Control Matrix</h2>
+        <button class="btn-action" onclick="triggerNewClaimRecord()">+ Create Insurance Claim</button>
+      </div>
+      
+      <div class="grid-3">
+        <div class="white-block" style="padding: 20px; margin-bottom: 0;">
+          <label>Total Distribution Volume</label>
+          <h3 style="font-size: 28px; margin-bottom: 0; color: var(--primary);" id="txtTotalVolume">$17,050</h3>
+        </div>
+        <div class="white-block" style="padding: 20px; margin-bottom: 0;">
+          <label>Category Allocation</label>
+          <div class="chart-wrapper" style="height: 120px;">
+            <canvas id="claimsDistributionChart"></canvas>
+          </div>
+        </div>
+        <div class="white-block" style="padding: 20px; margin-bottom: 0;">
+          <label>Status Processing Queue</label>
+          <div class="chart-wrapper" style="height: 120px;">
+            <canvas id="claimsStatusChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 24px;">
+        <div class="white-block">
+          <h3>Active Memory Entries Log</h3>
+          <div id="claimsListView" class="ledger-box"></div>
+        </div>
+        <div class="white-block">
+          <h3>Detailed Workspace Inspector</h3>
+          <div id="claimsDetailWorkspace">Select a workspace target link element to render attributes records.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="health_registry" class="content-pane">
+      <div class="pane-header">
+        <h2>Strategic Registry Profiles Infrastructure</h2>
+      </div>
+      <div class="interior-tabs">
+        <div class="interior-tab active" id="tabPatientsNode" onclick="toggleRegistrySubDomain('patients')">Patient Profiles Log</div>
+        <div class="interior-tab" id="tabDoctorsNode" onclick="toggleRegistrySubDomain('doctors')">Medical Expert Personnel</div>
+        <div class="interior-tab" id="tabDeptsNode" onclick="toggleRegistrySubDomain('departments')">Hospital Departments Network</div>
+      </div>
+      <div class="grid-2">
+        <div class="white-block">
+          <input type="text" id="registryQuerySelector" placeholder="Filter profiles using custom metrics text string queries..." oninput="evaluateRegistryFilter()">
+          <div id="registryEntriesLog" class="ledger-box" style="margin-top:16px;"></div>
+        </div>
+        <div class="white-block">
+          <h3>Selected Profile Node Metadata File</h3>
+          <div id="registryDetailInspector">Select an operational unit or identity target file record from the grid views.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="premiums_hub" class="content-pane">
+      <div class="pane-header">
+        <h2>Premium Routing Operations & Settlement</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="white-block">
+            <h3>Active Account Policy Binding Parameters</h3>
+            <label>Legal Target Cardholder Name</label>
+            <input type="text" id="p_name" value="Marcus Webb">
+            <label>Policy Cover Horizon Validation Range Start</label>
+            <input type="date" id="p_start" value="2026-01-01">
+            <label>Policy Cover Horizon Validation Range End</label>
+            <input type="date" id="p_end" value="2027-01-01">
+            <label>Assigned Periodical Premium Liability Tier Amount (₹)</label>
+            <input type="number" id="p_cost" value="5000">
+          </div>
+          <div class="white-block">
+            <h3>Execute Dynamic Clearing Payment Gateway</h3>
+            <label>Select Electronic Clearing Network Route Provider</label>
+            <select id="p_route">
+              <option>UPI Routing Link Node</option>
+              <option>Credit Card Tokenized Vault</option>
+              <option>Debit Card Terminal Exchange</option>
+              <option>Net Banking Node Core API</option>
+            </select>
+            <label>Clearing Execution Total Quantum Sum (₹)</label>
+            <input type="number" id="p_input_amt" value="5000">
+            <button class="btn-action" style="width:100%;" onclick="dispatchPremiumPaymentCycle()">Settle Liability Invoice Log</button>
+          </div>
+        </div>
+        <div>
+          <div class="white-block">
+            <h3>Immediate Settlement Verification Status</h3>
+            <div style="margin-top:8px;"><span id="statusPremiumPill" class="status-pill pill-review">Pending Gateway Signal Handshake</span></div>
+            <div class="chart-wrapper" style="height: 140px; margin-top: 20px;">
+              <canvas id="premiumOverviewChart"></canvas>
+            </div>
+          </div>
+          <div class="white-block">
+            <h3>Historical Payments Node Journal Audit Trail</h3>
+            <table class="premium-table">
+              <thead><tr><th>Date Tracked</th><th>Transaction Reference</th><th>Volume Sum</th><th>Network Status</th></tr></thead>
+              <tbody id="premiumAuditRows">
+                <tr><td>30-06-2026</td><td class="mono">TXN10001</td><td>₹5,000</td><td><span style="color:var(--success); font-weight:600;">Success</span></td></tr>
+                <tr><td>15-06-2026</td><td class="mono">TXN09882</td><td>₹5,000</td><td><span style="color:var(--success); font-weight:600;">Success</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ai_fraud_audit" class="content-pane">
+      <div class="pane-header">
+        <h2>AI Deep Neural Model Fraud Risks Engine Analyzer</h2>
+      </div>
+      <div class="grid-2">
+        <div class="white-block">
+          <h3>Audited Record Target Configuration Parameter</h3>
+          <label>Claimant Legal Full Name</label>
+          <input type="text" id="af_name">
+          <label>Insurance Coverage Policy Key Reference</label>
+          <input type="text" id="af_policy">
+          <label>Incident Risk Vector Taxonomy Type</label>
+          <select id="af_type">
+            <option>Emergency</option>
+            <option>Outpatient</option>
+            <option>Inpatient</option>
+            <option>Dental</option>
+          </select>
+          <label>Chronological Date of Loss Occurrence</label>
+          <input type="date" id="af_date">
+          <label>Assigned Practitioner Health Facility Vendor</label>
+          <input type="text" id="af_vendor">
+          <label>Claim Settlement Valuation Invoiced ($)</label>
+          <input type="number" id="af_sum">
+          <label>Adjuster Incident Narrative Statement File</label>
+          <textarea id="af_memo" rows="3"></textarea>
+          <button class="btn-action" style="width:100%; margin-bottom:16px;" onclick="executeRiskInferenceEvaluation()">Initialize Neural Analysis Diagnostic</button>
+          
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-secondary-outline" style="font-size:12px; padding:6px 12px;" onclick="injectFraudTestingSample('clean')">Clean Sample</button>
+            <button class="btn-secondary-outline" style="font-size:12px; padding:6px 12px;" onclick="injectFraudTestingSample('duplicate')">Duplicate Match</button>
+            <button class="btn-secondary-outline" style="font-size:12px; padding:6px 12px;" onclick="injectFraudTestingSample('aberration')">High Risk Aberration</button>
+          </div>
+        </div>
+        <div class="white-block" id="aiInferenceResultPane">
+          <h3>Heuristic Inferences Network Diagnostics Output Terminal</h3>
+          <div id="aiStatusFallbackLabel" style="color:var(--text-muted); text-align:center; padding:60px 0;">
+            Awaiting computational matrix parameters initialization... Select a test template load data matrix sample and run the evaluation logic engine.
+          </div>
+          <div id="aiInferenceTelemetryOutput" style="display:none;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="smart_comms" class="content-pane">
+      <div class="pane-header">
+        <h2>Smart System Communications Alerts System</h2>
+      </div>
+      <div class="grid-2">
+        <div class="white-block">
+          <h3>SMTP Dispatch Protocol Gateway Integration</h3>
+          <label>Recipient Digital Mail Destination Point</label>
+          <input type="email" id="sc_email" value="member@healthsuite.com">
+          <button class="btn-action" onclick="pushSmartMailDispatch()">Transmit Digital Dispatch</button>
+        </div>
+        <div class="white-block">
+          <h3>Automated Workflow Logic Lifecycle Webhook Web Trigger</h3>
+          <label>Target Status Node Parameter Target State Condition</label>
+          <select id="sc_workflow_trigger">
+            <option>Pending Administrative Validation Verification</option>
+            <option>Approved for Settlement Fund Distribution Wire</option>
+            <option>Rejected Due to Security Compliance Ruleset Violation</option>
+          </select>
+          <button class="btn-action" onclick="dispatchLifecycleStateSignal()">Synchronize Webhook Events Signal</button>
+        </div>
+      </div>
+      <div class="white-block">
+        <h3>Live Event Bus Telemetry Output Console Log</h3>
+        <div id="systemBroadcastTerminalBox" class="mono" style="padding:20px; border-radius:8px; font-size:13px; line-height:1.6; min-height:160px; white-space:pre-wrap; border:1px solid var(--border-clean);">Console connection state initialized... Standing by to track framework processes...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastNotification">System Notification Saved</div>
+
+<script>
+  /* --- STATE ENGINES --- */
+  let activeViewId = 'claims_ledger';
+  let activeRegistryScopeNode = 'patients';
+  let activeSelectedClaimRecordKeyId = 'CLM-7801';
+  let currentActiveFormWorkflowActionState = null;
+  let activeRegistryGlobalFilterTextString = '';
+
+  // Chart References
+  let chartDistRef = null;
+  let chartStatusRef = null;
+  let chartPremiumRef = null;
+
+  // Core Datasets
+  let applicationClaimsDatasetList = [
+    { id: 'CLM-7801', claimantName: 'Marcus Webb', policyNumber: 'POL-58213', claimType: 'Emergency', dateOfLoss: '2026-06-12', amount: 4200, provider: 'Lakeside Urgent Care', status: 'Under_Review', desc: 'Emergency care evaluation post accidental physical framework impact event.' },
+    { id: 'CLM-2190', claimantName: 'Jane Garrick', policyNumber: 'POL-10992', claimType: 'Inpatient', dateOfLoss: '2026-05-18', amount: 12500, provider: 'St. Jude General Medical Center', status: 'Approved', desc: 'Complex surgical procedural correction pathways follow-up trace.' },
+    { id: 'CLM-0451', claimantName: 'Arthur Dent', policyNumber: 'POL-42424', claimType: 'Outpatient', dateOfLoss: '2026-06-01', amount: 350, provider: 'Deep Thought Diagnostic Care', status: 'Open', desc: 'Biometric wellness evaluation sequence profiles compilation logging.' }
+  ];
+
+  let institutionalDepartmentsRegistryList = [
+    { id: "DPT-01", name: "Cardiology Unit Node", headDoctor: "DOC-01", description: "Diagnosis and care pathways of complex cardiovascular incidents." },
+    { id: "DPT-02", name: "Pediatrics Dept Unit", headDoctor: "DOC-02", description: "Comprehensive child healthcare wellness programs." }
+  ];
+  let medicalExpertsStaffRegistryList = [
+    { id: "DOC-01", name: "Dr. Amara Singh", specialization: "Cardiologist Expert Specialist", department: "DPT-01", phone: "+1 (555) 014-2391", email: "a.singh@clinic.org", status: "Active" },
+    { id: "DOC-02", name: "Dr. Peter Malik", specialization: "Senior Pediatric Consultant Staff", department: "DPT-02", phone: "+1 (555) 019-8831", email: "p.malik@clinic.org", status: "Active" }
+  ];
+  let patientProfilesRegistryDatasetList = [
+    { id: "PAT-101", name: "James Whitfield", age: 54, gender: "Male", phone: "+1 (555) 011-1245", department: "DPT-01", doctor: "DOC-01", admissionDate: "2026-06-20", status: "Admitted", notes: "Awaiting cardiovascular stress configuration sequence." },
+    { id: "PAT-102", name: "Nia Robertson", age: 8, gender: "Female", phone: "+1 (555) 012-2931", department: "DPT-02", doctor: "DOC-02", admissionDate: "2026-06-25", status: "Discharged", notes: "Completed routine pediatric check-up protocol." }
+  ];
+
+  let selectedActiveRegistryKeyProfileId = 'PAT-101';
+  const structuralFraudArchiveClaimsLogHistory = [
+    { id: "CLM-1001", claimant: "Marcus Webb", policy: "POL-58213", type: "Emergency", date: "2026-05-30", amount: 4200, provider: "Lakeside Urgent Care" }
+  ];
+
+  /* --- LIFE-CYCLE INIT --- */
+  window.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('authSystemForm').addEventListener('submit', validateClientHandshakeAuth);
+    initDataCharts();
+    renderClaimsWorkspaceModule();
+    renderRegistryWorkspaceModule();
+    injectFraudTestingSample('clean');
+  });
+
+  /* --- TOAST INFRASTRUCTURE --- */
+  function sendSystemFeedbackToastAlertNotification(msg) {
+    const boxNode = document.getElementById('toastNotification');
+    boxNode.textContent = msg;
+    boxNode.classList.add('visible');
+    clearTimeout(window.__systemFeedbackMessageTimeoutTimerToken);
+    window.__systemFeedbackMessageTimeoutTimerToken = setTimeout(() => boxNode.classList.remove('visible'), 3000);
+  }
+
+  /* --- SESSIONS CONTROLLER --- */
+  function validateClientHandshakeAuth(e) {
+    e.preventDefault();
+    sendSystemFeedbackToastAlertNotification("Secure credentials validation approved. Core systems modules online.");
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('dashboardContainer').classList.add('visible');
+    setTimeout(() => { if (chartDistRef) chartDistRef.resize(); if (chartStatusRef) chartStatusRef.resize(); }, 100);
+  }
+  function terminateSession() {
+    document.getElementById('dashboardContainer').classList.remove('visible');
+    document.getElementById('loginPage').classList.remove('hidden');
+    sendSystemFeedbackToastAlertNotification("Workspace network disconnected.");
+  }
+
+  /* --- NAVIGATION CONTROLLER ROUTER --- */
+  function navigateActiveView(targetPaneElementId, sourceClickElementTargetNode) {
+    activeViewId = targetPaneElementId;
+    document.querySelectorAll('.nav-tab').forEach(itemNode => itemNode.classList.remove('active'));
+    sourceClickElementTargetNode.classList.add('active');
+    
+    document.querySelectorAll('.content-pane').forEach(viewPaneNode => viewPaneNode.classList.remove('active'));
+    document.getElementById(targetPaneElementId).classList.add('active');
+    
+    setTimeout(() => {
+      if (targetPaneElementId === 'claims_ledger') { updateLedgerChartsDynamicMetrics(); }
+      if (targetPaneElementId === 'premiums_hub' && chartPremiumRef) { chartPremiumRef.resize(); }
+    }, 50);
+  }
+
+  /* --- LIGHT PALETTE COMPLIANT CHARTING ENGINES --- */
+  function initDataCharts() {
+    const distCtx = document.getElementById('claimsDistributionChart').getContext('2d');
+    chartDistRef = new Chart(distCtx, {
+      type: 'bar',
+      data: { labels: ['Emergency', 'Inpatient', 'Outpatient', 'Dental'], datasets: [{ data: [0,0,0,0], backgroundColor: '#2563EB', borderRadius: 4 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#64748B' } }, y: { display: false } } }
+    });
+
+    const statusCtx = document.getElementById('claimsStatusChart').getContext('2d');
+    chartStatusRef = new Chart(statusCtx, {
+      type: 'doughnut',
+      data: { labels: ['Open', 'Review', 'Approved', 'Denied'], datasets: [{ data: [0,0,0,0], backgroundColor: ['#FEF3C7','#E0E7FF','#D1FAE5','#FEE2E2'], borderStrokeColor: '#FFFFFF', borderWidth: 2 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, cutout: '72%' }
+    });
+
+    const premiumCtx = document.getElementById('premiumOverviewChart').getContext('2d');
+    chartPremiumRef = new Chart(premiumCtx, {
+      type: 'line',
+      data: { labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'], datasets: [{ label: 'Premium Collections', data: [4000, 4500, 4200, 5000, 4800, 10000], borderColor: '#10B981', backgroundColor: 'rgba(16, 185, 129, 0.05)', fill: true, tension: 0.35, borderRules: 3 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: '#64748B' } }, y: { grid: { color: '#F1F5F9' }, ticks: { color: '#64748B' } } } }
+    });
+  }
+
+  function updateLedgerChartsDynamicMetrics() {
+    let totalValue = 0;
+    const distributionCounts = { Emergency: 0, Inpatient: 0, Outpatient: 0, Dental: 0 };
+    const statusCounts = { Open: 0, Under_Review: 0, Approved: 0, Denied: 0 };
+
+    applicationClaimsDatasetList.forEach(c => {
+      totalValue += c.amount;
+      if (distributionCounts[c.claimType] !== undefined) distributionCounts[c.claimType]++;
+      if (statusCounts[c.status] !== undefined) statusCounts[c.status]++;
+    });
+
+    document.getElementById('txtTotalVolume').textContent = '$' + totalValue.toLocaleString();
+
+    if(chartDistRef) {
+      chartDistRef.data.datasets[0].data = [distributionCounts.Emergency, distributionCounts.Inpatient, distributionCounts.Outpatient, distributionCounts.Dental];
+      chartDistRef.update();
+    }
+    if(chartStatusRef) {
+      chartStatusRef.data.datasets[0].data = [statusCounts.Open, statusCounts.Under_Review, statusCounts.Approved, statusCounts.Denied];
+      chartStatusRef.update();
+    }
+  }
+
+  /* --- LEDGER LOGIC PATHWAY --- */
+  function renderClaimsWorkspaceModule() {
+    const listContainerNodeElement = document.getElementById('claimsListView');
+    if(applicationClaimsDatasetList.length === 0) {
+      listContainerNodeElement.innerHTML = `<div style="padding:32px; text-align:center; color:var(--text-muted);">No logs match search configurations.</div>`;
+      return;
+    }
+
+    listContainerNodeElement.innerHTML = applicationClaimsDatasetList.map((record) => {
+      const conditionClassMatchStyleString = (record.id === activeSelectedClaimRecordKeyId && currentActiveFormWorkflowActionState !== 'create') ? 'selected' : '';
+      return `
+        <div class="ledger-row ${conditionClassMatchStyleString}" onclick="selectClaimLedgerRecordMappingTarget('${record.id}')">
+          <div>
+            <div style="font-weight:600; font-size:15px; color:var(--text-primary);">${record.claimantName}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;" class="mono">${record.id} &middot; ${record.claimType} &middot; $${record.amount.toLocaleString()}</div>
+          </div>
+          <span class="status-pill pill-${getClaimStatusVariantClassificationMappingLabel(record.status)}">${record.status}</span>
+        </div>
+      `;
+    }).join('');
+
+    renderClaimsDetailInspectorPanel();
+    updateLedgerChartsDynamicMetrics();
+  }
+
+  function getClaimStatusVariantClassificationMappingLabel(statusVal) {
+    if(statusVal === 'Open') return 'open';
+    if(statusVal === 'Under_Review') return 'review';
+    if(statusVal === 'Approved') return 'approved';
+    return 'denied';
+  }
+
+  function selectClaimLedgerRecordMappingTarget(id) {
+    activeSelectedClaimRecordKeyId = id;
+    currentActiveFormWorkflowActionState = null;
+    renderClaimsWorkspaceModule();
+  }
+
+  function triggerNewClaimRecord() {
+    currentActiveFormWorkflowActionState = 'create';
+    renderClaimsDetailInspectorPanel();
+  }
+
+  function renderClaimsDetailInspectorPanel() {
+    const elementPaneWorkspaceBox = document.getElementById('claimsDetailWorkspace');
+    if (currentActiveFormWorkflowActionState === 'create') {
+      elementPaneWorkspaceBox.innerHTML = generateClaimInputStructureFormLayout(null);
+      return;
+    }
+
+    const claimRecordMatchObjectTarget = applicationClaimsDatasetList.find(c => c.id === activeSelectedClaimRecordKeyId);
+    if (currentActiveFormWorkflowActionState === 'edit' && claimRecordMatchObjectTarget) {
+      elementPaneWorkspaceBox.innerHTML = generateClaimInputStructureFormLayout(claimRecordMatchObjectTarget);
+      return;
+    }
+
+    if (!claimRecordMatchObjectTarget) {
+      elementPaneWorkspaceBox.innerHTML = `<div style="color:var(--text-muted);">Select a trace log from the dashboard view area.</div>`;
+      return;
+    }
+
+    elementPaneWorkspaceBox.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px; border-bottom:1px solid var(--border-clean); padding-bottom:18px;">
+        <div>
+          <h4 style="font-size:22px; font-weight:700; color:var(--text-primary); letter-spacing:-0.02em;">${claimRecordMatchObjectTarget.claimantName}</h4>
+          <div class="mono" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Unique Claims Node Token ID: ${claimRecordMatchObjectTarget.id}</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-secondary-outline" style="padding:8px 14px; font-size:13px;" onclick="setClaimsFormStructuralEditWorkflowMode('edit')">&#9998; Adjust Parameters</button>
+          <button class="btn-secondary-outline" style="padding:8px 14px; font-size:13px; color:var(--danger); border-color:#FEE2E2;" onclick="purgeClaimLedgerRecordTraceTargetObject('${claimRecordMatchObjectTarget.id}')">&#128465; Purge</button>
+        </div>
+      </div>
+      <table class="premium-table">
+        <tr><td><strong>Insurance Policy Reference Key</strong></td><td class="mono">${claimRecordMatchObjectTarget.policyNumber}</td></tr>
+        <tr><td><strong>Risk Categorization Profile</strong></td><td>${claimRecordMatchObjectTarget.claimType}</td></tr>
+        <tr><td><strong>Validated Event Date Chronology</strong></td><td>${claimRecordMatchObjectTarget.dateOfLoss}</td></tr>
+        <tr><td><strong>Claim Invoiced Requested Quantum</strong></td><td style="font-weight:600; color:var(--text-primary);">$${claimRecordMatchObjectTarget.amount.toLocaleString()}</td></tr>
+        <tr><td><strong>Authorized Medical Health Facility</strong></td><td>${claimRecordMatchObjectTarget.provider}</td></tr>
+        <tr><td><strong>Internal Adjuster Notes Memorandum</strong></td><td style="color:var(--text-muted); font-size:13.5px; line-height:1.5;">${claimRecordMatchObjectTarget.desc}</td></tr>
+        <tr><td><strong>Process Tracking Workflow Status Node</strong></td><td><span class="status-pill pill-${getClaimStatusVariantClassificationMappingLabel(claimRecordMatchObjectTarget.status)}">${claimRecordMatchObjectTarget.status}</span></td></tr>
+      </table>
+    `;
+  }
+
+  function setClaimsFormStructuralEditWorkflowMode(modeStr) {
+    currentActiveFormWorkflowActionState = modeStr;
+    renderClaimsDetailInspectorPanel();
+  }
+
+  function generateClaimInputStructureFormLayout(claimObjSourceNode) {
+    const templateFallbackDefaultsValues = claimObjSourceNode || { id: '', claimantName: '', policyNumber: '', claimType: 'Emergency', dateOfLoss: '', amount: '', provider: '', desc: '', status: 'Open' };
+    return `
+      <form id="claimRuntimeDataSubmissionForm" onsubmit="saveClaimFormParametersStateChangesCommit(event)">
+        <h4 style="font-size:18px; font-weight:700; margin-bottom:16px;">${claimObjSourceNode ? 'Modify Parameters Map For: ' + claimObjSourceNode.id : 'Deploy New Health Insurance Claim Payload Node'}</h4>
+        <div>
+          <label>Claimant Legal Full Identity Name</label>
+          <input type="text" id="frm_c_name" value="${templateFallbackDefaultsValues.claimantName}" required>
+          
+          <label>Policy Cover Ledger Identifier Code</label>
+          <input type="text" id="frm_c_policy" value="${templateFallbackDefaultsValues.policyNumber}" required>
+          
+          <label>Incident Risk Classification Category</label>
+          <select id="frm_c_type">
+            <option ${templateFallbackDefaultsValues.claimType==='Emergency'?'selected':''}>Emergency</option>
+            <option ${templateFallbackDefaultsValues.claimType==='Inpatient'?'selected':''}>Inpatient</option>
+            <option ${templateFallbackDefaultsValues.claimType==='Outpatient'?'selected':''}>Outpatient</option>
+            <option ${templateFallbackDefaultsValues.claimType==='Dental'?'selected':''}>Dental</option>
+          </select>
+          
+          <label>Chronological Date of Loss Event</label>
+          <input type="date" id="frm_c_date" value="${templateFallbackDefaultsValues.dateOfLoss}" required>
+          
+          <label>Requested Allocation Settlement Value ($)</label>
+          <input type="number" id="frm_c_amount" value="${templateFallbackDefaultsValues.amount}" required>
+          
+          <label>Attending Medical Treatment Institution Provider</label>
+          <input type="text" id="frm_c_provider" value="${templateFallbackDefaultsValues.provider}" required>
+          
+          <label>Adjuster Investigation Summary Note</label>
+          <textarea id="frm_c_desc" rows="3" required>${templateFallbackDefaultsValues.desc}</textarea>
+          
+          <label>Lifecycle Processing State Block</label>
+          <select id="frm_c_status">
+            <option ${templateFallbackDefaultsValues.status==='Open'?'selected':''}>Open</option>
+            <option ${templateFallbackDefaultsValues.status==='Under_Review'?'selected':''}>Under_Review</option>
+            <option ${templateFallbackDefaultsValues.status==='Approved'?'selected':''}>Approved</option>
+            <option ${templateFallbackDefaultsValues.status==='Denied'?'selected':''}>Denied</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:12px; margin-top:12px;">
+          <button type="submit" class="btn-action">Commit Transaction Parameters</button>
+          <button type="button" class="btn-secondary-outline" onclick="setClaimsFormStructuralEditWorkflowMode(null)">Abort Process</button>
+        </div>
+      </form>
+    `;
+  }
+
+  function saveClaimFormParametersStateChangesCommit(e) {
+    e.preventDefault();
+    const mappedTransactionFormPayloadObject = {
+      claimantName: document.getElementById('frm_c_name').value.trim(),
+      policyNumber: document.getElementById('frm_c_policy').value.trim(),
+      claimType: document.getElementById('frm_c_type').value,
+      dateOfLoss: document.getElementById('frm_c_date').value,
+      amount: parseFloat(document.getElementById('frm_c_amount').value),
+      provider: document.getElementById('frm_c_provider').value.trim(),
+      desc: document.getElementById('frm_c_desc').value.trim(),
+      status: document.getElementById('frm_c_status').value
+    };
+
+    if (currentActiveFormWorkflowActionState === 'create') {
+      mappedTransactionFormPayloadObject.id = 'CLM-' + Math.floor(1000 + Math.random() * 9000);
+      applicationClaimsDatasetList.unshift(mappedTransactionFormPayloadObject);
+      activeSelectedClaimRecordKeyId = mappedTransactionFormPayloadObject.id;
+      sendSystemFeedbackToastAlertNotification("New claim ledger object built.");
+    } else {
+      const matchingArraySearchIndexPointer = applicationClaimsDatasetList.findIndex(c => c.id === activeSelectedClaimRecordKeyId);
+      if(matchingArraySearchIndexPointer !== -1) {
+        applicationClaimsDatasetList[matchingArraySearchIndexPointer] = Object.assign(applicationClaimsDatasetList[matchingArraySearchIndexPointer], mappedTransactionFormPayloadObject);
+        sendSystemFeedbackToastAlertNotification("Claim optimized and written to matrix log database.");
+      }
+    }
+    currentActiveFormWorkflowActionState = null;
+    renderClaimsWorkspaceModule();
+  }
+
+  function purgeClaimLedgerRecordTraceTargetObject(id) {
+    applicationClaimsDatasetList = applicationClaimsDatasetList.filter(c => c.id !== id);
+    if(applicationClaimsDatasetList.length > 0) { activeSelectedClaimRecordKeyId = applicationClaimsDatasetList[0].id; }
+    sendSystemFeedbackToastAlertNotification("Record dropped and wiped from session cluster arrays.");
+    renderClaimsWorkspaceModule();
+  }
+
+  /* --- REGISTRY PROFILE SYSTEM ENGINE --- */
+  function toggleRegistrySubDomain(targetRegistryModuleCategorySubTabKeyName) {
+    activeRegistryScopeNode = targetRegistryModuleCategorySubTabKeyName;
+    document.querySelectorAll('.interior-tab').forEach(elementTabNode => elementTabNode.classList.remove('active'));
+    if(targetRegistryModuleCategorySubTabKeyName === 'patients') document.getElementById('tabPatientsNode').classList.add('active');
+    if(targetRegistryModuleCategorySubTabKeyName === 'doctors') document.getElementById('tabDoctorsNode').classList.add('active');
+    if(targetRegistryModuleCategorySubTabKeyName === 'departments') document.getElementById('tabDeptsNode').classList.add('active');
+    
+    if(targetRegistryModuleCategorySubTabKeyName === 'patients') selectedActiveRegistryKeyProfileId = patientProfilesRegistryDatasetList[0]?.id || null;
+    if(targetRegistryModuleCategorySubTabKeyName === 'doctors') selectedActiveRegistryKeyProfileId = medicalExpertsStaffRegistryList[0]?.id || null;
+    if(targetRegistryModuleCategorySubTabKeyName === 'departments') selectedActiveRegistryKeyProfileId = institutionalDepartmentsRegistryList[0]?.id || null;
+    
+    renderRegistryWorkspaceModule();
+  }
+
+  function evaluateRegistryFilter() {
+    activeRegistryGlobalFilterTextString = document.getElementById('registryQuerySelector').value.toLowerCase();
+    renderRegistryWorkspaceModule();
+  }
+
+  function renderRegistryWorkspaceModule() {
+    const frameworkContainerDisplayBoxNode = document.getElementById('registryEntriesLog');
+    let constructedHtmlCodeBufferBlockString = '';
+
+    if (activeRegistryScopeNode === 'patients') {
+      const temporaryFilteredArrayBuffer = patientProfilesRegistryDatasetList.filter(p => p.name.toLowerCase().includes(activeRegistryGlobalFilterTextString) || p.id.toLowerCase().includes(activeRegistryGlobalFilterTextString));
+      constructedHtmlCodeBufferBlockString = temporaryFilteredArrayBuffer.map(p => `
+        <div class="ledger-row ${p.id===selectedActiveRegistryKeyProfileId?'selected':''}" onclick="bindActiveSelectedRegistryProfileNodeElementIdMapping('${p.id}')">
+          <div><strong>${p.name}</strong><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Patient Tracker ID: ${p.id} &middot; Biological Age: ${p.age}</div></div>
+          <span style="font-size:11px; background:var(--content-fill); color:var(--text-primary); padding:4px 8px; border-radius:4px; font-weight:600;">${p.status}</span>
+        </div>
+      `).join('');
+    } else if (activeRegistryScopeNode === 'doctors') {
+      const temporaryFilteredArrayBuffer = medicalExpertsStaffRegistryList.filter(d => d.name.toLowerCase().includes(activeRegistryGlobalFilterTextString) || d.specialization.toLowerCase().includes(activeRegistryGlobalFilterTextString));
+      constructedHtmlCodeBufferBlockString = temporaryFilteredArrayBuffer.map(d => `
+        <div class="ledger-row ${d.id===selectedActiveRegistryKeyProfileId?'selected':''}" onclick="bindActiveSelectedRegistryProfileNodeElementIdMapping('${d.id}')">
+          <div><strong>${d.name}</strong><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Expert Track: ${d.specialization}</div></div>
+          <span style="font-size:11px; color:var(--success); font-weight:600;">${d.status}</span>
+        </div>
+      `).join('');
+    } else if (activeRegistryScopeNode === 'departments') {
+      const temporaryFilteredArrayBuffer = institutionalDepartmentsRegistryList.filter(dept => dept.name.toLowerCase().includes(activeRegistryGlobalFilterTextString));
+      constructedHtmlCodeBufferBlockString = temporaryFilteredArrayBuffer.map(dept => `
+        <div class="ledger-row ${dept.id===selectedActiveRegistryKeyProfileId?'selected':''}" onclick="bindActiveSelectedRegistryProfileNodeElementIdMapping('${dept.id}')">
+          <div><strong>${dept.name}</strong><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Network Unit ID: ${dept.id}</div></div>
+        </div>
+      `).join('');
+    }
+
+    frameworkContainerDisplayBoxNode.innerHTML = constructedHtmlCodeBufferBlockString || `<div style="padding:24px; text-align:center; color:var(--text-muted);">No profiles located matching filters rulesets.</div>`;
+    renderRegistryDetailsDataViewerInspectorPane();
+  }
+
+  function bindActiveSelectedRegistryProfileNodeElementIdMapping(id) {
+    selectedActiveRegistryKeyProfileId = id;
+    renderRegistryWorkspaceModule();
+  }
+
+  function renderRegistryDetailsDataViewerInspectorPane() {
+    const paneNodeElementPlaceholderOutput = document.getElementById('registryDetailInspector');
+    
+    if (activeRegistryScopeNode === 'patients') {
+      const targetMatchProfileObjectItem = patientProfilesRegistryDatasetList.find(p => p.id === selectedActiveRegistryKeyProfileId);
+      if(!targetMatchProfileObjectItem) { paneNodeElementPlaceholderOutput.innerHTML = '<div style="color:var(--text-muted);">No data target mapping active.</div>'; return; }
+      paneNodeElementPlaceholderOutput.innerHTML = `
+        <h4 style="font-size:20px; font-weight:700; margin-bottom:16px; color:var(--text-primary);">${targetMatchProfileObjectItem.name}</h4>
+        <table class="premium-table">
+          <tr><td><strong>Profile Token Key ID</strong></td><td class="mono">${targetMatchProfileObjectItem.id}</td></tr>
+          <tr><td><strong>Demographics Stratum Profile</strong></td><td>${targetMatchProfileObjectItem.age} Years / ${targetMatchProfileObjectItem.gender}</td></tr>
+          <tr><td><strong>Secure Communications Line</strong></td><td>${targetMatchProfileObjectItem.phone}</td></tr>
+          <tr><td><strong>Clinical Ward Assignment</strong></td><td>${targetMatchProfileObjectItem.department}</td></tr>
+          <tr><td><strong>Appointed Practitioner</strong></td><td>${targetMatchProfileObjectItem.doctor}</td></tr>
+          <tr><td><strong>Admission Timestamp</strong></td><td>${targetMatchProfileObjectItem.admissionDate}</td></tr>
+          <tr><td><strong>Clinical Facility Status</strong></td><td><span class="status-pill pill-review">${targetMatchProfileObjectItem.status}</span></td></tr>
+          <tr><td><strong>Practitioner Observations</strong></td><td style="color:var(--text-muted); font-size:13px; line-height:1.5;">${targetMatchProfileObjectItem.notes}</td></tr>
+        </table>
+      `;
+    } else if (activeRegistryScopeNode === 'doctors') {
+      const targetMatchProfileObjectItem = medicalExpertsStaffRegistryList.find(d => d.id === selectedActiveRegistryKeyProfileId);
+      if(!targetMatchProfileObjectItem) { paneNodeElementPlaceholderOutput.innerHTML = '<div style="color:var(--text-muted);">No data target mapping active.</div>'; return; }
+      paneNodeElementPlaceholderOutput.innerHTML = `
+        <h4 style="font-size:20px; font-weight:700; margin-bottom:16px; color:var(--text-primary);">${targetMatchProfileObjectItem.name}</h4>
+        <table class="premium-table">
+          <tr><td><strong>Operational Matrix ID</strong></td><td class="mono">${targetMatchProfileObjectItem.id}</td></tr>
+          <tr><td><strong>Specialized Core Certification</strong></td><td>${targetMatchProfileObjectItem.specialization}</td></tr>
+          <tr><td><strong>Assigned Unit Base</strong></td><td>${targetMatchProfileObjectItem.department}</td></tr>
+          <tr><td><strong>Intercom Interface</strong></td><td>${targetMatchProfileObjectItem.phone}</td></tr>
+          <tr><td><strong>Enterprise Routing Email</strong></td><td>${targetMatchProfileObjectItem.email}</td></tr>
+          <tr><td><strong>Registry Flags</strong></td><td><span style="color:var(--success); font-weight:600;">${targetMatchProfileObjectItem.status}</span></td></tr>
+        </table>
+      `;
+    } else if (activeRegistryScopeNode === 'departments') {
+      const targetMatchProfileObjectItem = institutionalDepartmentsRegistryList.find(dept => dept.id === selectedActiveRegistryKeyProfileId);
+      if(!targetMatchProfileObjectItem) { paneNodeElementPlaceholderOutput.innerHTML = '<div style="color:var(--text-muted);">No data target mapping active.</div>'; return; }
+      paneNodeElementPlaceholderOutput.innerHTML = `
+        <h4 style="font-size:20px; font-weight:700; margin-bottom:16px; color:var(--text-primary);">${targetMatchProfileObjectItem.name}</h4>
+        <table class="premium-table">
+          <tr><td><strong>Block Identifier</strong></td><td class="mono">${targetMatchProfileObjectItem.id}</td></tr>
+          <tr><td><strong>Chief Clinical Officer</strong></td><td>${targetMatchProfileObjectItem.headDoctor || 'No Agent Bound'}</td></tr>
+          <tr><td><strong>Strategic Parameters</strong></td><td style="color:var(--text-muted); font-size:13px; line-height:1.5;">${targetMatchProfileObjectItem.description}</td></tr>
+        </table>
+      `;
+    }
+  }
+
+  /* --- SETTLEMENT INVOICING PATHWAYS --- */
+  function dispatchPremiumPaymentCycle() {
+    const costAllocationSumValueVolumeAmountInput = document.getElementById('p_input_amt').value;
+    const electronicClearingRouteNetworkChannelProviderType = document.getElementById('p_route').value;
+    
+    if(!costAllocationSumValueVolumeAmountInput || costAllocationSumValueVolumeAmountInput <= 0) {
+      sendSystemFeedbackToastAlertNotification("Validation transaction fault: Insufficient values mapping target bounds.");
+      return;
+    }
+
+    const badgeStateDisplayPillElementNode = document.getElementById('statusPremiumPill');
+    badgeStateDisplayPillElementNode.textContent = "Settled & Vault Cleared Ledger Entry Verified";
+    badgeStateDisplayPillElementNode.className = "status-pill pill-approved";
+
+    const ledgerPaymentAuditBodyTargetElementTableNode = document.getElementById('premiumAuditRows');
+    const dynamicRandomTxnIdentitySignatureHashTokenCode = 'TXN' + Math.floor(10000 + Math.random() * 90000);
+    const chronologicalCurrentTimelineDateSyncAnchorLabelString = '01-07-2026';
+
+    const cleanConstructedHtmlRowTemplateString = `
+      <tr>
+        <td>${chronologicalCurrentTimelineDateSyncAnchorLabelString}</td>
+        <td class="mono">${dynamicRandomTxnIdentitySignatureHashTokenCode}</td>
+        <td>₹${parseFloat(costAllocationSumValueVolumeAmountInput).toLocaleString()}</td>
+        <td><span style="color:var(--success); font-weight:600;">Success</span></td>
+      </tr>
+    `;
+    ledgerPaymentAuditBodyTargetElementTableNode.insertAdjacentHTML('afterbegin', cleanConstructedHtmlRowTemplateString);
+    
+    if(chartPremiumRef) {
+      chartPremiumRef.data.datasets[0].data.push(parseFloat(costAllocationSumValueVolumeAmountInput));
+      chartPremiumRef.data.labels.push('Jul ' + dynamicRandomTxnIdentitySignatureHashTokenCode.substring(3,5));
+      chartPremiumRef.update();
+    }
+
+    sendSystemFeedbackToastAlertNotification(`Premium volume balance written via route provider link node: ${electronicClearingRouteNetworkChannelProviderType}.`);
+  }
+
+  /* --- AI RISK MODELS INTERACTION CONTEXTS --- */
+  function injectFraudTestingSample(sampleScenarioClassificationTypeLabelKey) {
+    if (sampleScenarioClassificationTypeLabelKey === 'clean') {
+      document.getElementById('af_name').value = 'Arthur Dent';
+      document.getElementById('af_policy').value = 'POL-42424';
+      document.getElementById('af_type').value = 'Outpatient';
+      document.getElementById('af_date').value = '2026-06-01';
+      document.getElementById('af_vendor').value = 'Deep Thought Diagnostic Care';
+      document.getElementById('af_sum').value = '350';
+      document.getElementById('af_memo').value = 'Routine biometric health screening profiles, itemized statement appended.';
+    } else if (sampleScenarioClassificationTypeLabelKey === 'duplicate') {
+      document.getElementById('af_name').value = 'Marcus Webb';
+      document.getElementById('af_policy').value = 'POL-58213';
+      document.getElementById('af_type').value = 'Emergency';
+      document.getElementById('af_date').value = '2026-06-12';
+      document.getElementById('af_vendor').value = 'Lakeside Urgent Care';
+      document.getElementById('af_sum').value = '4200';
+      document.getElementById('af_memo').value = 'Emergency treatment execution due to sudden structural physical accident.';
+    } else if (sampleScenarioClassificationTypeLabelKey === 'aberration') {
+      document.getElementById('af_name').value = 'Gideon Croft';
+      document.getElementById('af_policy').value = 'POL-99125';
+      document.getElementById('af_type').value = 'Emergency';
+      document.getElementById('af_date').value = '2026-06-28';
+      document.getElementById('af_vendor').value = 'Unknown Outpost Clinic';
+      document.getElementById('af_sum').value = '7500';
+      document.getElementById('af_memo').value = 'Urgent reimbursement request. Lost receipt documentation during transit, requesting cash equivalent routing without itemized invoices.';
+    }
+  }
+
+  function executeRiskInferenceEvaluation() {
+    const verificationDatasetModelPayload = {
+      claimant: document.getElementById('af_name').value.trim(),
+      policy: document.getElementById('af_policy').value.trim(),
+      type: document.getElementById('af_type').value,
+      date: document.getElementById('af_date').value,
+      provider: document.getElementById('af_vendor').value.trim(),
+      amount: parseFloat(document.getElementById('af_sum').value || 0),
+      desc: document.getElementById('af_memo').value.trim()
+    };
+
+    if(!verificationDatasetModelPayload.claimant || !verificationDatasetModelPayload.amount) {
+      sendSystemFeedbackToastAlertNotification("Validation Interrupted: Missing configuration mapping bounds arrays targets.");
+      return;
+    }
+
+    let calculatedRiskAccumulatorValueIndexPoints = 12;
+    const arrayViolatedRulesExplanationSummaryLogs = [];
+    const normalizedTextContentBufferString = verificationDatasetModelPayload.desc.toLowerCase();
+
+    const vocabularyAnomalyTriggersListTokens = ["cash", "no receipt", "lost receipt", "urgent reimbursement", "no itemized"];
+    vocabularyAnomalyTriggersListTokens.forEach(tokenTermWord => {
+      if(normalizedTextContentBufferString.includes(tokenTermWord)) {
+        calculatedRiskAccumulatorValueIndexPoints += 28;
+        arrayViolatedRulesExplanationSummaryLogs.push(`Suspect pattern string keyword match localized: "${tokenTermWord}"`);
+      }
+    });
+
+    if(verificationDatasetModelPayload.amount > 6000) {
+      calculatedRiskAccumulatorValueIndexPoints += 25;
+      arrayViolatedRulesExplanationSummaryLogs.push("Settlement request bounds variant flag cross checks active (> $6,000 threshold values maximum)");
+    }
+    if(verificationDatasetModelPayload.amount % 500 === 0 && verificationDatasetModelPayload.amount > 0) {
+      calculatedRiskAccumulatorValueIndexPoints += 15;
+      arrayViolatedRulesExplanationSummaryLogs.push("Financial precision integer format anomaly.");
+    }
+
+    let maximumDiscoveredHistoryOverlapSimilarityCoeffPctValue = 0;
+    structuralFraudArchiveClaimsLogHistory.forEach(archivedRecordHistoryItem => {
+      let calculationMatchingCoefficientScoreBuffer = 0;
+      if(archivedRecordHistoryItem.claimant.toLowerCase() === verificationDatasetModelPayload.claimant.toLowerCase()) calculationMatchingCoefficientScoreBuffer += 30;
+      if(archivedRecordHistoryItem.policy === verificationDatasetModelPayload.policy) calculationMatchingCoefficientScoreBuffer += 20;
+      if(archivedRecordHistoryItem.provider.toLowerCase() === verificationDatasetModelPayload.provider.toLowerCase()) calculationMatchingCoefficientScoreBuffer += 20;
+      if(Math.abs(archivedRecordHistoryItem.amount - verificationDatasetModelPayload.amount) < 50) calculationMatchingCoefficientScoreBuffer += 30;
+      
+      if(calculationMatchingCoefficientScoreBuffer > maximumDiscoveredHistoryOverlapSimilarityCoeffPctValue) {
+        maximumDiscoveredHistoryOverlapSimilarityCoeffPctValue = calculationMatchingCoefficientScoreBuffer;
+      }
+    });
+
+    if(maximumDiscoveredHistoryOverlapSimilarityCoeffPctValue >= 70) {
+      calculatedRiskAccumulatorValueIndexPoints += 30;
+    }
+
+    calculatedRiskAccumulatorValueIndexPoints = Math.min(100, calculatedRiskAccumulatorValueIndexPoints);
+
+    document.getElementById('aiStatusFallbackLabel').style.display = 'none';
+    const outputContainerDataBoxNodeElement = document.getElementById('aiInferenceTelemetryOutput');
+    outputContainerDataBoxNodeElement.style.display = 'block';
+
+    let primaryColorThemeVectorIndicatorLabelHexColorCode = 'var(--success)';
+    let semanticDecisionStrategySummaryTextString = 'Claim parameters appear aligned with standard validation expectations. Auto-routing pathway cleared.';
+
+    if(calculatedRiskAccumulatorValueIndexPoints >= 60) {
+      primaryColorThemeVectorIndicatorLabelHexColorCode = 'var(--danger)';
+      semanticDecisionStrategySummaryTextString = 'CRITICAL ALERT: Divert claim configuration trace directly to Special Fraud Investigations Unit.';
+    } else if(calculatedRiskAccumulatorValueIndexPoints >= 35) {
+      primaryColorThemeVectorIndicatorLabelHexColorCode = 'var(--warning)';
+      semanticDecisionStrategySummaryTextString = 'CAUTIONARY DISPATCH: Execute secondary manual review audits and verify itemized invoice files.';
+    }
+
+    outputContainerDataBoxNodeElement.innerHTML = `
+      <div style="border-left: 4px solid ${primaryColorThemeVectorIndicatorLabelHexColorCode}; padding-left: 16px; margin-bottom: 24px;">
+        <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:${primaryColorThemeVectorIndicatorLabelHexColorCode}; letter-spacing:0.05em;">Engine Output Resolution</span>
+        <p style="font-size: 15px; font-weight:600; margin-top:4px; color:var(--text-primary);">${semanticDecisionStrategySummaryTextString}</p>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:24px; background:var(--content-fill); padding:20px; border-radius:12px; margin-bottom:20px;">
+        <div style="font-size:32px; font-weight:800; color:${primaryColorThemeVectorIndicatorLabelHexColorCode}; font-family:'JetBrains Mono',monospace;">${calculatedRiskAccumulatorValueIndexPoints}%</div>
+        <div>
+          <strong style="font-size: 14px; color: var(--text-primary); display:block;">Calculated Fraud Tendency Index Rating Value</strong>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top:2px;">Inference model calculations optimized via parsing comparison pattern filters mappings updates.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; border-top:1px solid var(--border-clean); padding-top:16px;">
+        <strong style="font-size: 13px; display:block; margin-bottom:4px; color:var(--text-primary);">Historical Database Correlation Factor</strong>
+        <div style="font-size:14px; font-weight:600;" class="mono">${maximumDiscoveredHistoryOverlapSimilarityCoeffPctValue}% Identical Match Structural Variance Trace</div>
+      </div>
+
+      <div style="margin-top:20px;">
+        <strong style="font-size:13px; color:var(--text-primary); display:block; margin-bottom:10px;">Triggered Intelligence Heuristic Explanations Log</strong>
+        ${arrayViolatedRulesExplanationSummaryLogs.length === 0 ? '<p style="font-size:13px; color:var(--success); font-weight:500;">No integrity parameters rules variants were broken.</p>' : 
+          `<ul style="font-size:13px; padding-left:20px; color:var(--text-muted); line-height:1.6;">
+            ${arrayViolatedRulesExplanationSummaryLogs.map(f => `<li style="margin-bottom:6px;">${f}</li>`).join('')}
+          </ul>`
+        }
+      </div>
+    `;
+
+    sendSystemFeedbackToastAlertNotification("AI evaluation models finalized mapping sequences.");
+  }
+
+  /* --- TELEMETRY BROADCAST CONSOLE --- */
+  function writeBroadcastMessageLogStringTrace(msgText) {
+    const boxLogTerminalConsoleNode = document.getElementById('systemBroadcastTerminalBox');
+    const systemClockTimestampStringLabel = new Date().toISOString().slice(11, 19);
+    boxLogTerminalConsoleNode.innerText = `[${systemClockTimestampStringLabel}] ${msgText}\n` + boxLogTerminalConsoleNode.innerText;
+  }
+
+  function pushSmartMailDispatch() {
+    const targetDestinationMailAddressStringToken = document.getElementById('sc_email').value;
+    if(!targetDestinationMailAddressStringToken.includes('@')) {
+      sendSystemFeedbackToastAlertNotification("Dispatch error validation failure: Improper mail endpoint.");
+      return;
+    }
+    writeBroadcastMessageLogStringTrace("SUCCESS: SMTP relay transmission block sequence fired to endpoint node <" + targetDestinationMailAddressStringToken + ">.");
+    sendSystemFeedbackToastAlertNotification("Alert notification frame payload executed.");
+  }
+
+  function dispatchLifecycleStateSignal() {
+    const valueTargetSelectedConditionStateValueString = document.getElementById('sc_workflow_trigger').value;
+    writeBroadcastMessageLogStringTrace(`WEBHOOK NOTIFY: Transmission context target block set to state string: [${valueTargetSelectedConditionStateValueString}].`);
+    sendSystemFeedbackToastAlertNotification("Webhook event bus metrics synchronized.");
+  }
+</script>
+
+</body>
+</html>
